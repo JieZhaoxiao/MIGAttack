@@ -6,29 +6,19 @@ Official implementation of **MIGAttack: Transfer Attacks on Multi-Instance Image
 
 The repository contains the two 1,000-image sets used in the paper. `data/imagenet` contains images from 1,000 ImageNet validation categories, and `data/imagenet_mi1k` contains images with at least two object instances from the ground-truth category. Each directory includes the clean images, adversarial examples generated on ResNet50, and `labels.csv`.
 
-## Hardware Requirements / 硬件要求
+## Hardware Requirements
 
 GPU: 1x high-end NVIDIA GPU with at least 16GB memory
 
-GPU：1 块高端 NVIDIA 显卡，至少配备 16GB 显存。
-
-## Software Requirements / 软件需求
+## Software Requirements
 
 Python: 3.10
 
-Python：3.10
-
 CUDA: 12.8
-
-CUDA：12.8
 
 cuDNN: a version compatible with CUDA 12.8
 
-cuDNN：与 CUDA 12.8 兼容的版本
-
 To install other requirements:
-
-安装其他所需组件：
 
 ```bash
 pip install -r requirements.txt
