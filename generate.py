@@ -48,11 +48,12 @@ def set_seed(seed: int) -> None:
 
 
 def save_batch(
-    output_directory: Path,
+    output_root: Path,
     images: torch.Tensor,
+    perturbations: torch.Tensor,
     image_ids: torch.Tensor,
 ) -> None:
-    pixels = (
+    original_pixels = (
         images.detach()
         .clamp(0, 1)
         .mul(255)
@@ -62,8 +63,35 @@ def save_batch(
         .cpu()
         .numpy()
     )
-    for array, image_id in zip(pixels, image_ids.tolist(), strict=True):
-        Image.fromarray(array).save(output_directory / f"{image_id}.png", format="PNG")
+    adversarial_pixels = (
+        (images + perturbations.cpu())
+        .detach()
+        .clamp(0, 1)
+        .mul(255)
+        .round()
+        .to(torch.uint8)
+        .permute(0, 2, 3, 1)
+        .numpy()
+    )
+    perturbation_arrays = perturbations.detach().cpu().numpy()
+
+    for directory in ("adversarial", "original", "perturbations"):
+        (output_root / directory).mkdir(parents=True, exist_ok=True)
+
+    for original, adversarial, perturbation, image_id in zip(
+        original_pixels,
+        adversarial_pixels,
+        perturbation_arrays,
+        image_ids.tolist(),
+        strict=True,
+    ):
+        Image.fromarray(original).save(
+            output_root / "original" / f"{image_id}.png", format="PNG"
+        )
+        Image.fromarray(adversarial).save(
+            output_root / "adversarial" / f"{image_id}.png", format="PNG"
+        )
+        np.save(output_root / "perturbations" / f"{image_id}.npy", perturbation)
 
 
 def generate_dataset(
@@ -84,14 +112,13 @@ def generate_dataset(
         num_workers=args.workers,
         pin_memory=True,
     )
-    output_directory = args.output_root / dataset_name / "adversarial"
-    output_directory.mkdir(parents=True, exist_ok=True)
+    output_directory = args.output_root / dataset_name
 
     torch.cuda.reset_peak_memory_stats()
     started = time.perf_counter()
     for images, labels, class_names, image_ids in tqdm(loader):
         perturbations = attacker(images, labels, class_names)
-        save_batch(output_directory, images + perturbations.cpu(), image_ids)
+        save_batch(output_directory, images, perturbations, image_ids)
     elapsed = time.perf_counter() - started
 
     runtime = {
@@ -102,7 +129,9 @@ def generate_dataset(
         "shard_id": args.shard_id,
         "num_shards": args.num_shards,
     }
-    runtime_path = args.output_root / dataset_name / f"runtime_shard_{args.shard_id}.json"
+    log_directory = output_directory / "logs"
+    log_directory.mkdir(parents=True, exist_ok=True)
+    runtime_path = log_directory / f"runtime_shard_{args.shard_id}.json"
     runtime_path.write_text(json.dumps(runtime, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(runtime))
     return runtime
@@ -132,4 +161,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-

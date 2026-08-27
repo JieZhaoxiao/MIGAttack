@@ -4,38 +4,60 @@ Official implementation of **MIGAttack: Transfer Attacks on Multi-Instance Image
 
 ## Dataset
 
-The repository contains the two 1,000-image sets used in the paper. `data/imagenet` contains images from 1,000 ImageNet validation categories, and `data/imagenet_mi1k` contains images with at least two object instances from the ground-truth category. Each directory includes the clean images, adversarial examples generated on ResNet50, and `labels.csv`. Images are numbered from 1 to 1000.
+The repository contains the two 1,000-image sets used in the paper. `data/imagenet` contains images from 1,000 ImageNet validation categories, and `data/imagenet_mi1k` contains images with at least two object instances from the ground-truth category. Each directory includes the clean images, adversarial examples generated on ResNet50, and `labels.csv`.
 
-The images originate from ImageNet and remain subject to the ImageNet terms of access and use.
+## Hardware Requirements / 硬件要求
 
-## Environment
+GPU: 1x high-end NVIDIA GPU with at least 16GB memory
+
+GPU：1 块高端 NVIDIA 显卡，至少配备 16GB 显存。
+
+## Software Requirements / 软件需求
+
+Python: 3.10
+
+Python：3.10
+
+CUDA: 12.8
+
+CUDA：12.8
+
+cuDNN: a version compatible with CUDA 12.8
+
+cuDNN：与 CUDA 12.8 兼容的版本
+
+To install other requirements:
+
+安装其他所需组件：
 
 ```bash
 pip install -r requirements.txt
 ```
 
-The paper uses Python 3.10, PyTorch 2.11.0, CUDA 12.8, and eight NVIDIA RTX 5090 GPUs.
-
 ## Evaluation
 
-The evaluator uses the eight black-box target models reported in the paper and excludes the ResNet50 surrogate, defense models, and MLLMs.
+To evaluate the crafted adversarial examples on other black-box models, run:
 
 ```bash
-python validate.py
 python evaluate.py --dataset imagenet --device cuda
 python evaluate.py --dataset imagenet_mi1k --device cuda
 ```
 
-ASR and per-model running time are printed after evaluation. Add `--output outputs/evaluation.json` to save them.
+The evaluator reports the ASR and running time of every black-box model. Add `--output outputs/evaluation.json` to save the complete per-model results.
 
-## Generation
+## Crafting Adversarial Examples
+
+To craft adversarial examples, run this command:
 
 ```bash
 python generate.py --dataset imagenet --mllm-model Qwen/Qwen3-VL-2B-Instruct
 python generate.py --dataset imagenet_mi1k --mllm-model Qwen/Qwen3-VL-2B-Instruct
 ```
 
-The default configuration follows the paper: ResNet50 surrogate, untargeted $L_\infty$ attack, perturbation budget $16/255$, 10 iterations, step size $1.6/255$, momentum factor 1, 30 perturbation neighborhoods, 30 stochastic transformations per neighborhood, and Qwen3-VL-2B-Instruct guidance every two iterations. Generated images and runtime records are written to `outputs/`.
+The specific surrogate and black-box models supported by this release can be found in `migattack/settings.py` and `migattack/models.py`. You can use the `--dataset` parameter to generate adversarial examples on the ImageNet validation set or ImageNet-MI1K.
 
-The OPS candidate-direction implementation follows the official [TransferAttack](https://github.com/Trustworthy-AI-Group/TransferAttack) project.
+The results will be saved in the directory `<save path>`, including adversarial examples, perturbations, original images, and logs. Set `<save path>` with the `--output-root` parameter. Its default value is `outputs`.
 
+## Acknowledgement
+
+Thanks for the open-source code of [OPS](https://github.com/the-full/OPS). Some of our code is based on it.

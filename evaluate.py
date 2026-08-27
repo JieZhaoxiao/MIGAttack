@@ -120,11 +120,9 @@ def evaluate_dataset(
         if device.type == "cuda":
             torch.cuda.empty_cache()
 
-    average = sum(values.values()) / len(values)
     return {
         "sample_count": len(dataset),
         "asr": values,
-        "average_black_box_asr": average,
         "runtime": {
             "models": runtimes,
             "total_seconds": time.perf_counter() - dataset_started,
@@ -159,4 +157,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-
