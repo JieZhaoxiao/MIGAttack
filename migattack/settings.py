@@ -12,8 +12,8 @@ class AttackSettings:
     iterations: int = 10
     step_size: float = 1.6 / 255
     momentum: float = 1.0
-    neighborhoods: int = 30
-    transformations: int = 30
+    neighborhoods: int = 10
+    transformations: int = 10
     guidance_interval: int = 2
     mllm: str = "Qwen/Qwen3-VL-2B-Instruct"
     seed: int = 0
