@@ -24,6 +24,14 @@ To install other requirements:
 pip install -r requirements.txt
 ```
 
+## MLLM Models
+
+The supported MLLMs can be downloaded from Hugging Face:
+
+- [Qwen3-VL-2B-Instruct](https://huggingface.co/Qwen/Qwen3-VL-2B-Instruct)
+- [InternVL3.5-2B](https://huggingface.co/OpenGVLab/InternVL3_5-2B)
+- [BLIP-2 Flan-T5-XL](https://huggingface.co/Salesforce/blip2-flan-t5-xl)
+
 ## Evaluation
 
 To evaluate the crafted adversarial examples on other black-box models, run:
