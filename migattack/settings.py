@@ -27,8 +27,8 @@ DATASETS = {
     "imagenet_mi1k": "ImageNet-MI1K",
 }
 
-# ResNet50 is the white-box surrogate and is intentionally excluded here.
 TARGET_MODELS = {
+    "resnet50": "Res50",
     "vgg16": "VGG-16",
     "mobilenet_v2": "MobileNet-v2",
     "densenet121": "DenseNet-121",
@@ -38,4 +38,3 @@ TARGET_MODELS = {
     "maxvit_tiny_tf_224": "MaxViT-T",
     "mixer_b16_224": "MLP-Mixer-B/16",
 }
-

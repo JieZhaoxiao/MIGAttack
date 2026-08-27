@@ -26,7 +26,7 @@ pip install -r requirements.txt
 
 ## MLLM Models
 
-The supported MLLMs can be downloaded from Hugging Face:
+The MLLMs evaluated in the paper can be downloaded from Hugging Face:
 
 - [Qwen3-VL-2B-Instruct](https://huggingface.co/Qwen/Qwen3-VL-2B-Instruct)
 - [InternVL3.5-2B](https://huggingface.co/OpenGVLab/InternVL3_5-2B)
@@ -34,14 +34,14 @@ The supported MLLMs can be downloaded from Hugging Face:
 
 ## Evaluation
 
-To evaluate the crafted adversarial examples on other black-box models, run:
+To evaluate the crafted adversarial examples on the nine normally trained models reported in the paper, run:
 
 ```bash
 python evaluate.py --dataset imagenet --device cuda
 python evaluate.py --dataset imagenet_mi1k --device cuda
 ```
 
-The evaluator reports the ASR and running time of every black-box model. Add `--output outputs/evaluation.json` to save the complete per-model results.
+The evaluator reports the ASR and running time of every model. Add `--output outputs/evaluation.json` to save the complete per-model results.
 
 ## Crafting Adversarial Examples
 

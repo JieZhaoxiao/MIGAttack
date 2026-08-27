@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Evaluate the supplied MIGAttack samples on the eight black-box targets."""
+"""Evaluate the supplied MIGAttack samples on nine normally trained models."""
 
 from __future__ import annotations
 

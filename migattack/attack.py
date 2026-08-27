@@ -23,8 +23,8 @@ class MIGAttack(OPS):
         **kwargs,
     ) -> None:
         super().__init__(device=device, surrogate=surrogate, **kwargs)
-        if guidance_interval < 1:
-            raise ValueError("guidance_interval must be positive")
+        if guidance_interval < 0:
+            raise ValueError("guidance_interval must be non-negative")
         self.recognizer = recognizer
         self.guidance_interval = guidance_interval
 
@@ -48,6 +48,7 @@ class MIGAttack(OPS):
         self,
         images: torch.Tensor,
         delta: torch.Tensor,
+        momentum: torch.Tensor,
         candidate_deltas: torch.Tensor,
         candidate_momenta: torch.Tensor,
         class_names: Sequence[str],
@@ -69,8 +70,12 @@ class MIGAttack(OPS):
         rewards = scores[:, :1] - scores[:, 1:]
         selected = rewards.argmax(dim=1)
         batch_indices = torch.arange(batch_size, device=self.device)
-        next_delta = candidate_deltas[selected, batch_indices]
-        next_momentum = candidate_momenta[selected, batch_indices]
+        selected_rewards = rewards[batch_indices, selected]
+        accept = (selected_rewards > 0).view(batch_size, 1, 1, 1)
+        selected_delta = candidate_deltas[selected, batch_indices]
+        selected_momentum = candidate_momenta[selected, batch_indices]
+        next_delta = torch.where(accept, selected_delta, delta)
+        next_momentum = torch.where(accept, selected_momentum, momentum)
         return next_delta.detach().requires_grad_(True), next_momentum
 
     def __call__(
@@ -89,7 +94,9 @@ class MIGAttack(OPS):
             averaged, neighborhoods = self.candidate_directions(
                 images, delta, labels
             )
-            if (iteration + 1) % self.guidance_interval == 0:
+            if self.guidance_interval > 0 and (
+                iteration + 1
+            ) % self.guidance_interval == 0:
                 candidate_deltas, candidate_momenta = self._candidate_updates(
                     images,
                     delta,
@@ -99,6 +106,7 @@ class MIGAttack(OPS):
                 delta, momentum = self._select_candidates(
                     images,
                     delta,
+                    momentum,
                     candidate_deltas,
                     candidate_momenta,
                     class_names,
@@ -108,4 +116,3 @@ class MIGAttack(OPS):
                 delta = self.update_delta(images, delta, momentum)
 
         return delta.detach()
-
