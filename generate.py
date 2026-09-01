@@ -17,7 +17,7 @@ from tqdm import tqdm
 
 from migattack import ATTACK_SETTINGS, MIGAttack
 from migattack.data import ImageDataset
-from migattack.mllm import QwenRecognizer
+from migattack.mllm import build_recognizer
 from migattack.settings import DATASETS
 
 
@@ -149,7 +149,7 @@ def main() -> None:
 
     set_seed(args.seed)
     device = torch.device(args.device)
-    recognizer = QwenRecognizer(
+    recognizer = build_recognizer(
         args.mllm_model,
         device,
         batch_size=args.mllm_batch_size,

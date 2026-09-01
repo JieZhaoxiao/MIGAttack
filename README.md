@@ -29,7 +29,7 @@ pip install -r requirements.txt
 The MLLMs evaluated in the paper can be downloaded from Hugging Face:
 
 - [Qwen3-VL-2B-Instruct](https://huggingface.co/Qwen/Qwen3-VL-2B-Instruct)
-- [InternVL3.5-2B](https://huggingface.co/OpenGVLab/InternVL3_5-2B)
+- [InternVL3.5-2B](https://huggingface.co/OpenGVLab/InternVL3_5-2B-HF)
 - [BLIP-2 Flan-T5-XL](https://huggingface.co/Salesforce/blip2-flan-t5-xl)
 
 ## Evaluation
@@ -49,8 +49,11 @@ To craft adversarial examples, run this command:
 
 ```bash
 python generate.py --dataset imagenet --mllm-model Qwen/Qwen3-VL-2B-Instruct
-python generate.py --dataset imagenet_mi1k --mllm-model Qwen/Qwen3-VL-2B-Instruct
+python generate.py --dataset imagenet --mllm-model OpenGVLab/InternVL3_5-2B-HF
+python generate.py --dataset imagenet --mllm-model Salesforce/blip2-flan-t5-xl
 ```
+
+Replace `imagenet` with `imagenet_mi1k` to craft adversarial examples on ImageNet-MI1K. The recognizer backend is selected automatically from `--mllm-model`. For InternVL3.5-2B, use the Transformers-format checkpoint ending in `-HF`.
 
 The specific surrogate and black-box models supported by this release can be found in `migattack/settings.py` and `migattack/models.py`. You can use the `--dataset` parameter to generate adversarial examples on the ImageNet validation set or ImageNet-MI1K.
 
