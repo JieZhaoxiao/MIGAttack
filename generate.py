@@ -29,7 +29,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--data-root", type=Path, default=Path("data"))
     parser.add_argument("--output-root", type=Path, default=Path("outputs"))
     parser.add_argument("--mllm-model", default=ATTACK_SETTINGS.mllm)
-    parser.add_argument("--batch-size", type=int, default=16)
+    parser.add_argument("--batch-size", type=int, default=1)
     parser.add_argument("--mllm-batch-size", type=int, default=16)
     parser.add_argument("--workers", type=int, default=0)
     parser.add_argument("--num-shards", type=int, default=1)
@@ -115,16 +115,19 @@ def generate_dataset(
     output_directory = args.output_root / dataset_name
 
     torch.cuda.reset_peak_memory_stats()
+    torch.cuda.synchronize()
     started = time.perf_counter()
     for images, labels, class_names, image_ids in tqdm(loader):
         perturbations = attacker(images, labels, class_names)
         save_batch(output_directory, images, perturbations, image_ids)
+    torch.cuda.synchronize()
     elapsed = time.perf_counter() - started
 
     runtime = {
         "dataset": dataset_name,
         "sample_count": len(subset),
         "runtime_seconds": elapsed,
+        "per_image_seconds": elapsed / len(subset),
         "peak_memory_bytes": torch.cuda.max_memory_allocated(),
         "shard_id": args.shard_id,
         "num_shards": args.num_shards,

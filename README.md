@@ -54,7 +54,7 @@ python generate.py --dataset imagenet_mi1k --mllm-model Qwen/Qwen3-VL-2B-Instruc
 
 The specific surrogate and black-box models supported by this release can be found in `migattack/settings.py` and `migattack/models.py`. You can use the `--dataset` parameter to generate adversarial examples on the ImageNet validation set or ImageNet-MI1K.
 
-The results will be saved in the directory `<save path>`, including adversarial examples, perturbations, original images, and logs. Set `<save path>` with the `--output-root` parameter. Its default value is `outputs`.
+The results will be saved in the directory `<save path>`, including adversarial examples, perturbations, original images, and logs. The logs report total and per-image generation time on one GPU. Set `<save path>` with the `--output-root` parameter. Its default value is `outputs`.
 
 ## Acknowledgement
 
