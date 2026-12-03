@@ -1,6 +1,6 @@
 # MIGAttack
 
-Official implementation of **MIGAttack: Transfer Attacks on Multi-Instance Images via Multimodal Large Language Model Guidance**.
+Official implementation of **Multimodal Guidance for Transfer Attacks on Multi-Instance Images** (MIGAttack).
 
 ## Dataset
 
